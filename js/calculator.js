@@ -98,6 +98,7 @@ let state = {
   shape: 'rectangle',
   inputMode: 'dimensions',
   volume: '',
+  bagLitres: '',
   length: '',
   width: '',
   radius: '',
@@ -118,6 +119,7 @@ function initElements() {
   elements.shapeBtns = document.querySelectorAll('.shape-toggle__btn[data-shape]');
   elements.inputModeBtns = document.querySelectorAll('[data-input-mode]');
   elements.volumeInput = document.getElementById('volume');
+  elements.bagLitresInput = document.getElementById('bag-litres');
   elements.volumeInputs = document.getElementById('volume-inputs');
   elements.dimensionInputs = document.getElementById('dimension-inputs');
   elements.subtypeSelect = document.getElementById('subtype');
@@ -146,6 +148,8 @@ function initElements() {
 
   // Result elements
   elements.resultVolume = document.getElementById('result-volume');
+  elements.resultLitres = document.getElementById('result-litres');
+  elements.resultVolumeBags = document.getElementById('result-volume-bags');
   elements.resultTonnes = document.getElementById('result-tonnes');
   elements.resultKg = document.getElementById('result-kg');
   elements.resultBags = document.getElementById('result-bags');
@@ -232,12 +236,22 @@ function performCalculation() {
   const bags = calculateBags(weight);
   const bulkaBags = calculateBulkaBags(volume);
 
-  return {
+  const result = {
     volume: volume,
     weight: weight,
     bags: bags,
     bulkaBags: bulkaBags
   };
+  // Litre bags are opt-in on pages with a bag-size input.
+  if (elements.bagLitresInput) {
+    result.litres = volume * 1000;
+    if (state.bagLitres !== '') {
+      const exactBags = result.litres / Number(state.bagLitres);
+      // Avoid adding a bag for floating-point noise at a whole-bag boundary.
+      result.volumeBags = Math.max(1, Math.ceil(Number(exactBags.toFixed(10))));
+    }
+  }
+  return result;
 }
 
 // =============================================================================
@@ -248,7 +262,7 @@ function validateInput(input) {
   const value = parseFloat(input.value);
   const isValid = Number.isFinite(value) && value > 0;
 
-  if (input.value === '') {
+  if (input.value === '' && !input.validity.badInput) {
     input.classList.remove('is-error');
     input.removeAttribute('aria-invalid');
     return null; // Empty is not an error, just incomplete
@@ -280,8 +294,13 @@ function validateAllInputs() {
 }
 
 function getRequiredInputs() {
-  if (state.inputMode === 'volume') return [elements.volumeInput].filter(Boolean);
-  const inputs = [elements.depthInput];
+  const inputs = [];
+  if (elements.bagLitresInput &&
+      (state.bagLitres !== '' || elements.bagLitresInput.validity.badInput)) {
+    inputs.push(elements.bagLitresInput);
+  }
+  if (state.inputMode === 'volume') return [...inputs, elements.volumeInput].filter(Boolean);
+  inputs.push(elements.depthInput);
 
   switch (state.shape) {
     case 'rectangle':
@@ -392,6 +411,18 @@ function updateResultDisplay() {
   if (elements.resultVolume) {
     elements.resultVolume.textContent = state.result.volume.toFixed(2);
   }
+  if (elements.resultLitres) {
+    elements.resultLitres.textContent = state.result.litres.toLocaleString('en-AU', {
+      maximumFractionDigits: 2
+    });
+  }
+  if (elements.resultVolumeBags) {
+    const hasBags = Number.isFinite(state.result.volumeBags);
+    elements.resultVolumeBags.hidden = !hasBags;
+    elements.resultVolumeBags.textContent = hasBags
+      ? `${state.result.volumeBags.toLocaleString('en-AU')} × ${Number(state.bagLitres).toLocaleString('en-AU', { maximumSignificantDigits: 21 })} litre bags (rounded up)`
+      : '';
+  }
   if (elements.resultTonnes) {
     elements.resultTonnes.textContent = state.result.weight.toFixed(2);
   }
@@ -495,6 +526,7 @@ function handleReset() {
   state.base = '';
   state.height = '';
   state.volume = '';
+  state.bagLitres = '';
   state.depth = MATERIALS[state.material].defaultDepth;
   state.result = null;
 
@@ -505,7 +537,8 @@ function handleReset() {
     elements.radiusInput,
     elements.baseInput,
     elements.heightInput,
-    elements.volumeInput
+    elements.volumeInput,
+    elements.bagLitresInput
   ];
 
   inputs.forEach(input => {
@@ -532,8 +565,14 @@ function handleCopyResult() {
   const subtype = material.subtypes.find(s => s.id === state.subtype);
   const subtypeName = subtype ? subtype.name : material.name;
 
+  const litreSummary = elements.bagLitresInput
+    ? `\nVolume in litres: ${state.result.litres.toLocaleString('en-AU', { maximumFractionDigits: 2 })}` +
+      (Number.isFinite(state.result.volumeBags)
+        ? `\n${state.bagLitres} litre bags (rounded up): ${state.result.volumeBags}`
+        : '')
+    : '';
   const text = `${subtypeName} Calculator Result
-Volume: ${state.result.volume.toFixed(2)} m³
+Volume: ${state.result.volume.toFixed(2)} m³${litreSummary}
 Weight: ${state.result.weight.toFixed(2)} tonnes
 20 kg equivalents: ${state.result.bags}
 1 m³ bulk-bag equivalents: ${state.result.bulkaBags}
@@ -552,6 +591,7 @@ function handleShareLink() {
 
   params.set('m', state.material);
   params.set('st', state.subtype);
+  if (elements.bagLitresInput && state.bagLitres !== '') params.set('bl', state.bagLitres);
   if (state.inputMode === 'volume') {
     if (state.volume) params.set('v', state.volume);
   } else {
@@ -599,6 +639,15 @@ function handleCollapsibleToggle() {
 
 function parseShareLink() {
   const params = new URLSearchParams(window.location.search);
+  if (elements.bagLitresInput && params.has('bl')) {
+    // Keep invalid values for validation instead of silently changing the result.
+    elements.bagLitresInput.value = params.get('bl');
+    state.bagLitres = elements.bagLitresInput.value;
+    if (params.get('bl') !== '' && state.bagLitres === '') {
+      state.bagLitres = '0';
+      elements.bagLitresInput.value = '0';
+    }
+  }
   if (elements.volumeInput) {
     if (params.has('v')) {
       state.inputMode = 'volume';
@@ -1168,7 +1217,8 @@ function init() {
     { el: elements.baseInput, key: 'base' },
     { el: elements.heightInput, key: 'height' },
     { el: elements.depthInput, key: 'depth' },
-    { el: elements.volumeInput, key: 'volume' }
+    { el: elements.volumeInput, key: 'volume' },
+    { el: elements.bagLitresInput, key: 'bagLitres' }
   ];
 
   dimensionInputs.forEach(({ el, key }) => {

@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="index, follow">
   <title>Mulch Calculator Australia – m² to m³ | LandscapeCalc</title>
-  <meta name="description" content="Estimate wood chip, bark and other mulch in cubic metres from area and depth, with transparent indicative weight conversions.">
+  <meta name="description" content="Calculate mulch in cubic metres and litres from area and depth. Enter your bag size in litres to estimate how many bags you need, rounded up.">
   <meta name="keywords" content="mulch calculator, wood chip calculator, bark mulch calculator, garden mulch, cubic metres calculator, Australia">
   <link rel="canonical" href="https://landscapecalc.com.au/mulch-calculator/">
 
   <!-- Open Graph -->
   <meta property="og:title" content="Mulch Calculator Australia – m² to m³ | LandscapeCalc">
-  <meta property="og:description" content="Estimate mulch from area and depth in cubic metres, with indicative weight conversions.">
+  <meta property="og:description" content="Calculate mulch in cubic metres and litres from area and depth. Enter your bag size in litres to estimate how many bags you need, rounded up.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://landscapecalc.com.au/mulch-calculator/">
   <meta property="og:image" content="https://landscapecalc.com.au/images/og-image.png">
@@ -21,7 +21,7 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Mulch Calculator Australia – m² to m³ | LandscapeCalc">
-  <meta name="twitter:description" content="Estimate mulch from area and depth in cubic metres, with indicative weight conversions.">
+  <meta name="twitter:description" content="Calculate mulch in cubic metres and litres from area and depth. Enter your bag size in litres to estimate how many bags you need, rounded up.">
   <meta name="twitter:image" content="https://landscapecalc.com.au/images/og-image.png">
 
   <!-- Favicon -->
@@ -83,7 +83,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "Mulch Calculator - LandscapeCalc",
-    "description": "Estimate garden mulch in cubic metres from area and depth, with indicative weight conversions.",
+    "description": "Estimate garden mulch in cubic metres, litres and bags from area, depth and your bag size in litres.",
     "url": "https://landscapecalc.com.au/mulch-calculator/",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Any",
@@ -149,7 +149,7 @@
     <section class="page-header">
       <div class="container">
         <h1>Mulch Calculator for Australian Gardens</h1>
-        <p>Estimate mulch volume for garden beds, pathways and landscaping projects. See cubic metres first, plus indicative weight and ordering equivalents.</p>
+        <p>Estimate mulch for garden beds, pathways and landscaping projects in cubic metres and litres. Enter the litre volume on your bag label to calculate a bag count.</p>
       </div>
     </section>
 
@@ -241,7 +241,7 @@
 
           <!-- Depth -->
           <div class="form-group">
-            <label class="form-label">Depth</label>
+            <label class="form-label" for="depth">Depth (millimetres)</label>
             <div class="depth-presets">
               <button type="button" class="depth-chip" data-depth="50">50mm</button>
               <button type="button" class="depth-chip is-active" data-depth="75">75mm</button>
@@ -250,6 +250,13 @@
             <input type="number" id="depth" class="form-input" placeholder="Custom depth in mm" min="0" step="1" value="75">
             <span class="form-error">Please enter a valid depth</span>
             <p class="form-hint" id="depth-hint">Editable presets only — confirm the required depth for your project</p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="bag-litres">Bag size (litres, optional)</label>
+            <input type="number" id="bag-litres" class="form-input" placeholder="e.g. 50" min="0" step="any" aria-describedby="bag-litres-error bag-litres-hint">
+            <span class="form-error" id="bag-litres-error">Enter a bag size greater than zero, or leave it blank for bulk mulch.</span>
+            <p class="form-hint" id="bag-litres-hint">Use the litre volume on the bag label. Leave blank for bulk mulch.</p>
           </div>
 
           <!-- Buttons -->
@@ -264,6 +271,8 @@
               <span class="result-card__value" id="result-volume">0.00</span>
               <span class="result-card__unit">m³</span>
               <p class="result-card__label">Total Volume</p>
+              <p class="result-card__label"><span id="result-litres">0</span> litres</p>
+              <p id="result-volume-bags" hidden></p>
             </div>
             <div class="result-card__secondary">
               <div class="result-card__item">
@@ -310,6 +319,7 @@
             </button>
             <div class="collapsible__content">
               <p><strong>Volume:</strong> Length × Width × Depth (converted to metres). For circles: π × radius² × depth. For triangles: ½ × base × height × depth.</p>
+              <p><strong>Litre bags:</strong> Cubic metres × 1,000 ÷ your bag size in litres, rounded up to whole bags. This uses volume and does not depend on the weight coefficient.</p>
               <p><strong>Weight:</strong> Volume × the selected indicative density. Confirm the exact product conversion with the supplier; see <a href="/methodology/">Methodology &amp; Sources</a>.</p>
               <p><strong>20 kg equivalent:</strong> Estimated kilograms ÷ 20, rounded up. This is a mass comparison, not a retail pack count.</p>
               <p><strong>1 m³ bulk-bag equivalent:</strong> Volume ÷ 1.0, rounded up. Confirm the supplier's actual bulk-bag size.</p>
@@ -324,6 +334,10 @@
       <div class="container">
         <h2>Calculate Mulch Volume Before You Order</h2>
         <p>Enter the measured shape, dimensions and required depth. LandscapeCalc converts millimetres to metres and calculates cubic metres without adding a hidden waste or settlement allowance.</p>
+
+        <h3>How Many 50 Litre Bags of Mulch Are in a Cubic Metre?</h3>
+        <p>One cubic metre is 1,000 litres, so 1 m³ equals 20 bags of 50 litres. For any bag size, divide the total litres by the litres per bag and round up. For example, 1 m³ needs 34 bags of 30 litres, providing 1,020 litres in total.</p>
+        <p>Enter your supplier's labelled bag volume in the calculator. A 50 litre bag is an example, not a standard pack size. <a href="?l=5&amp;w=4&amp;d=50&amp;bl=50">Try a 1 m³ example with 50 litre bags</a>.</p>
 
         <h3>Volume Is the Primary Result</h3>
         <p>Australian landscape yards commonly quote loose mulch by volume. Split irregular beds into simple rectangles, circles or triangles, calculate each section, and add the cubic-metre results. Subtracting trunks or small plants is usually less reliable than measuring the actual area you intend to cover.</p>
