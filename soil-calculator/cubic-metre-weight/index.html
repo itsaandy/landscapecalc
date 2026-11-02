@@ -47,7 +47,7 @@
   }
   </script>
 </head>
-<body data-material="soil" data-subtype="topsoil" data-shape="rectangle" data-length="1" data-width="1" data-depth="1000">
+<body data-material="soil" data-subtype="topsoil" data-shape="rectangle" data-length="1" data-width="1" data-depth="1000" data-calculation-mode="volume" data-volume="1">
   <header class="header">
     <div class="container header__inner">
       <a href="/" class="header__logo">
@@ -86,13 +86,13 @@
 
     <section class="page-header"><div class="container">
       <h1>Soil Weight per Cubic Metre (kg &amp; Tonnes)</h1>
-      <p>Using LandscapeCalc's topsoil planning coefficient, one cubic metre (1m³) displays as 1,100kg, or 1.1 tonnes. Select a soil type below and confirm the result with its supplier.</p>
+      <p>Using LandscapeCalc's topsoil planning coefficient, one cubic metre (1m³) displays as 1,100kg, or 1.1 tonnes. Enter a known volume or calculate from dimensions, select a soil type, and confirm the result with its supplier.</p>
     </div></section>
 
     <div class="calculator-wrapper">
       <div class="calculator-card">
         <div class="calculator-card__header">
-          <h2 class="calculator-card__title">Calculate Your Soil</h2>
+          <h2 class="calculator-card__title">Convert Soil Volume to Weight</h2>
           <div class="material-tabs">
             <button type="button" class="material-tab" data-material="mulch"><span class="material-dot material-dot--mulch"></span>Mulch</button>
             <button type="button" class="material-tab is-active" data-material="soil"><span class="material-dot material-dot--soil"></span>Soil</button>
@@ -102,31 +102,43 @@
           </div>
         </div>
         <div class="calculator-card__body">
-          <div class="shape-toggle">
-            <button type="button" class="shape-toggle__btn is-active" data-shape="rectangle">Rectangle</button>
-            <button type="button" class="shape-toggle__btn" data-shape="circle">Circle</button>
-            <button type="button" class="shape-toggle__btn" data-shape="triangle">Triangle</button>
+          <div class="shape-toggle" role="group" aria-label="Calculate from volume or dimensions">
+            <button type="button" class="shape-toggle__btn is-active" data-input-mode="volume" aria-pressed="true" aria-controls="volume-inputs">Known volume</button>
+            <button type="button" class="shape-toggle__btn" data-input-mode="dimensions" aria-pressed="false" aria-controls="dimension-inputs">From dimensions</button>
           </div>
-          <div id="rectangle-inputs"><div class="form-row">
-            <div class="form-group"><label class="form-label" for="length">Length (metres)</label><input type="number" id="length" class="form-input" placeholder="e.g. 1" min="0" step="0.01"><span class="form-error">Please enter a valid length</span></div>
-            <div class="form-group"><label class="form-label" for="width">Width (metres)</label><input type="number" id="width" class="form-input" placeholder="e.g. 1" min="0" step="0.01"><span class="form-error">Please enter a valid width</span></div>
-          </div></div>
-          <div id="circle-inputs" style="display: none;"><div class="form-group"><label class="form-label" for="radius">Radius (metres)</label><input type="number" id="radius" class="form-input" placeholder="e.g. 2" min="0" step="0.01"><span class="form-error">Please enter a valid radius</span></div></div>
-          <div id="triangle-inputs" style="display: none;"><div class="form-row">
-            <div class="form-group"><label class="form-label" for="base">Base (metres)</label><input type="number" id="base" class="form-input" placeholder="e.g. 4" min="0" step="0.01"><span class="form-error">Please enter a valid base</span></div>
-            <div class="form-group"><label class="form-label" for="height">Height (metres)</label><input type="number" id="height" class="form-input" placeholder="e.g. 3" min="0" step="0.01"><span class="form-error">Please enter a valid height</span></div>
-          </div></div>
           <div class="form-group"><label class="form-label" for="subtype">Soil Type</label><select id="subtype" class="form-select"></select></div>
-          <div class="form-group">
-            <label class="form-label">Depth</label>
-            <div class="depth-presets">
-              <button type="button" class="depth-chip" data-depth="100">100mm</button>
-              <button type="button" class="depth-chip" data-depth="150">150mm</button>
-              <button type="button" class="depth-chip" data-depth="200">200mm</button>
+          <div id="volume-inputs" class="form-group">
+            <label class="form-label" for="volume">Volume (cubic metres)</label>
+            <input type="number" id="volume" class="form-input" value="1" min="0" step="any" inputmode="decimal" aria-describedby="volume-error volume-hint">
+            <span class="form-error" id="volume-error">Enter a volume greater than zero</span>
+            <p class="form-hint" id="volume-hint">Already know your volume? Enter it directly, for example 0.5 or 2 cubic metres.</p>
+          </div>
+          <div id="dimension-inputs" hidden>
+            <div class="shape-toggle">
+              <button type="button" class="shape-toggle__btn is-active" data-shape="rectangle">Rectangle</button>
+              <button type="button" class="shape-toggle__btn" data-shape="circle">Circle</button>
+              <button type="button" class="shape-toggle__btn" data-shape="triangle">Triangle</button>
             </div>
-            <input type="number" id="depth" class="form-input" placeholder="Custom depth in mm" min="0" step="1">
-            <span class="form-error">Please enter a valid depth</span>
-            <p class="form-hint" id="depth-hint">Editable presets only — confirm the required depth for your project</p>
+            <div id="rectangle-inputs"><div class="form-row">
+              <div class="form-group"><label class="form-label" for="length">Length (metres)</label><input type="number" id="length" class="form-input" placeholder="e.g. 1" min="0" step="0.01"><span class="form-error">Please enter a valid length</span></div>
+              <div class="form-group"><label class="form-label" for="width">Width (metres)</label><input type="number" id="width" class="form-input" placeholder="e.g. 1" min="0" step="0.01"><span class="form-error">Please enter a valid width</span></div>
+            </div></div>
+            <div id="circle-inputs" style="display: none;"><div class="form-group"><label class="form-label" for="radius">Radius (metres)</label><input type="number" id="radius" class="form-input" placeholder="e.g. 2" min="0" step="0.01"><span class="form-error">Please enter a valid radius</span></div></div>
+            <div id="triangle-inputs" style="display: none;"><div class="form-row">
+              <div class="form-group"><label class="form-label" for="base">Base (metres)</label><input type="number" id="base" class="form-input" placeholder="e.g. 4" min="0" step="0.01"><span class="form-error">Please enter a valid base</span></div>
+              <div class="form-group"><label class="form-label" for="height">Height (metres)</label><input type="number" id="height" class="form-input" placeholder="e.g. 3" min="0" step="0.01"><span class="form-error">Please enter a valid height</span></div>
+            </div></div>
+            <div class="form-group">
+              <label class="form-label" for="depth">Depth (millimetres)</label>
+              <div class="depth-presets">
+                <button type="button" class="depth-chip" data-depth="100">100mm</button>
+                <button type="button" class="depth-chip" data-depth="150">150mm</button>
+                <button type="button" class="depth-chip" data-depth="200">200mm</button>
+              </div>
+              <input type="number" id="depth" class="form-input" placeholder="Custom depth in mm" min="0" step="1">
+              <span class="form-error">Please enter a valid depth</span>
+              <p class="form-hint" id="depth-hint">Editable presets only — confirm the required depth for your project</p>
+            </div>
           </div>
           <div class="btn-group">
             <button type="button" id="calculate-btn" class="btn btn--primary">Calculate</button>
@@ -135,7 +147,7 @@
           <div id="result-card" class="result-card">
             <div class="result-card__primary"><span class="result-card__value" id="result-volume">0.00</span><span class="result-card__unit">m³</span><p class="result-card__label">Total Volume</p></div>
             <div class="result-card__secondary">
-              <div class="result-card__item"><div class="result-card__item-value" id="result-tonnes">0.00</div><div class="result-card__item-label">Estimated Weight (tonnes)</div></div>
+              <div class="result-card__item"><div class="result-card__item-value" id="result-kg">0</div><div class="result-card__item-label">Estimated Weight (kg)</div><div class="result-card__item-label"><span id="result-tonnes">0.00</span> tonnes</div></div>
               <div class="result-card__item"><div class="result-card__item-value" id="result-bags">0</div><div class="result-card__item-label">20 kg equivalents</div></div>
               <div class="result-card__item"><div class="result-card__item-value" id="result-bulka">0</div><div class="result-card__item-label">1 m³ bulk-bag equivalents</div></div>
             </div>
@@ -150,7 +162,7 @@
 
     <section class="content-section"><div class="container">
       <h2>What the Soil Weight Result Means</h2>
-      <p>The page starts with a 1m × 1m area at 1,000mm depth, which is exactly one cubic metre. With topsoil selected, LandscapeCalc multiplies that volume by its 1.10 tonnes-per-cubic-metre planning coefficient to display 1.10 tonnes, or 1,100 kilograms.</p>
+      <p>The calculator starts with a volume of one cubic metre. Enter a different volume directly, or choose “From dimensions” to calculate volume from area and depth. For the initial one cubic metre of topsoil, LandscapeCalc uses its 1.10 tonnes-per-cubic-metre planning coefficient to display 1.10 tonnes, or 1,100 kilograms.</p>
 
       <h3>It Is a Planning Coefficient, Not a Product Specification</h3>
       <p>Soil density changes with composition, screening, organic content, moisture and compaction. For comparison, Australian Native Landscapes publishes indicative loose values of 1.4 tonnes per cubic metre for topsoil and 1.2 for garden mix, while warning that actual products vary. LandscapeCalc's complete coefficient list and source policy are documented on the <a href="/methodology/">Methodology &amp; Sources page</a>.</p>
