@@ -1467,6 +1467,56 @@ body.feedback-dialog-open {
   color: var(--color-grey-600);
 }
 
+.owner-profile {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.owner-profile__photo {
+  display: block;
+  flex: 0 0 auto;
+  width: 144px;
+  height: 192px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.owner-profile__details {
+  min-width: 0;
+}
+
+.about-content a[href^="mailto:"] {
+  color: var(--color-forest-green);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.about-content a[href^="mailto:"]:hover {
+  color: var(--color-forest-green-dark);
+}
+
+.about-content a[href^="mailto:"]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (max-width: 540px) {
+  .owner-profile {
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .owner-about .feedback-fab {
+    position: static;
+    display: flex;
+    width: max-content;
+    margin: 0 auto var(--space-6);
+  }
+}
+
 /* --------------------------------------------------------------------------
    Popular Calculations
    -------------------------------------------------------------------------- */
