@@ -11,6 +11,13 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+ROOT = Path(__file__).resolve().parents[4]
+# Reuse the generator's strict manifest and exact template checks. Avoid creating
+# bytecode artifacts in the published static-site tree during routine validation.
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "scripts"))
+from generate_legacy_redirects import load_redirects, render_redirect  # noqa: E402
+
 
 DOMAIN = "https://landscapecalc.com.au"
 HOST = "landscapecalc.com.au"
@@ -72,6 +79,8 @@ class PageParser(HTMLParser):
         self.descriptions: list[str] = []
         self.canonicals: list[str] = []
         self.robots: list[str] = []
+        self.refreshes: list[str] = []
+        self.script_count = 0
         self.links: list[str] = []
         self.json_ld: list[str] = []
         self.body_data: dict[str, str] = {}
@@ -84,6 +93,8 @@ class PageParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         tag = tag.lower()
         values = {key.lower(): value or "" for key, value in attrs}
+        if tag == "script":
+            self.script_count += 1
         if tag == "head":
             self._in_head = True
         elif tag == "h1":
@@ -95,6 +106,8 @@ class PageParser(HTMLParser):
             self.descriptions.append(values.get("content", "").strip())
         elif tag == "meta" and values.get("name", "").lower() == "robots":
             self.robots.append(values.get("content", "").strip().lower())
+        elif tag == "meta" and values.get("http-equiv", "").lower() == "refresh":
+            self.refreshes.append(values.get("content", "").strip())
         elif tag == "link" and "canonical" in values.get("rel", "").lower().split():
             self.canonicals.append(values.get("href", "").strip())
         elif tag == "script" and values.get("type", "").lower() == "application/ld+json":
@@ -193,14 +206,46 @@ def validate_preset(relative: str, body_data: dict[str, str], errors: list[str])
         errors.append(f"{relative}: unsupported body preset shape {shape!r}")
 
 
-def main() -> int:
-    root = Path(__file__).resolve().parents[4]
+def validate_redirect(relative: str, source: str, parser: PageParser, target: str, errors: list[str]) -> None:
+    if source != render_redirect(target):
+        errors.append(f"{relative}: generated redirect differs; run scripts/generate_legacy_redirects.py")
+    if parser.refreshes != [f"0; url={target}"]:
+        errors.append(f"{relative}: expected exactly one immediate redirect to {target}")
+    if parser.canonicals != [DOMAIN + target]:
+        errors.append(f"{relative}: redirect canonical must identify {target}")
+    if parser.robots:
+        errors.append(f"{relative}: redirect must not contain a robots/noindex meta tag")
+    if parser.script_count or parser.body_data:
+        errors.append(f"{relative}: redirect must contain no scripts or calculator presets")
+    if parser.links != [DOMAIN + target, target]:
+        errors.append(f"{relative}: redirect must contain only its canonical and destination fallback link")
+    for marker in PRIVACY_FORBIDDEN_MARKERS:
+        if marker.lower() in source.lower():
+            errors.append(f"{relative}: redirect contains forbidden tracking/ad marker {marker!r}")
+
+
+def main(root: Path = ROOT) -> int:
     pages = sorted(
         page
         for page in root.rglob("*.html")
         if ".git" not in page.parts and ".agents" not in page.parts
     )
     errors: list[str] = []
+    try:
+        redirects = {
+            item["source"].lstrip("/") + "index.html": item["target"]
+            for item in load_redirects(root / "scripts" / "legacy_redirects.json")
+        }
+    except (OSError, ValueError) as exc:
+        print(f"FAIL: invalid legacy redirect manifest: {exc}")
+        return 1
+    maintained_pages = MONETISED_PAGES | AD_FREE_INDEXED_PAGES
+    expected_pages = maintained_pages | set(redirects)
+    actual_pages = {page.relative_to(root).as_posix() for page in pages}
+    for relative in sorted(expected_pages - actual_pages):
+        errors.append(f"missing declared page: {relative}")
+    for relative in sorted(actual_pages - expected_pages):
+        errors.append(f"undeclared HTML page: {relative}")
     canonical_to_pages: dict[str, list[str]] = defaultdict(list)
     title_to_pages: dict[str, list[str]] = defaultdict(list)
     indexable_canonicals: set[str] = set()
@@ -212,6 +257,16 @@ def main() -> int:
         source_lower = source.lower()
         parser = PageParser()
         parser.feed(source)
+
+        if relative in redirects:
+            target = redirects[relative]
+            validate_redirect(relative, source, parser, target, errors)
+            destination = root / target.strip("/") / "index.html"
+            if not destination.is_file():
+                errors.append(f"{relative}: missing redirect destination {target}")
+            continue
+        if parser.refreshes:
+            errors.append(f"{relative}: maintained pages must not redirect")
 
         feedback_count = source.count(FEEDBACK_LINK)
         if feedback_count != 1:
@@ -264,12 +319,7 @@ def main() -> int:
         elif ADSENSE_ID in source:
             errors.append(f"{relative}: ad-free page contains AdSense publisher ID {ADSENSE_ID}")
 
-        if relative not in MONETISED_PAGES and relative not in AD_FREE_INDEXED_PAGES:
-            robots = parser.robots[0] if parser.robots else ""
-            if "noindex" not in {token.strip() for token in robots.split(",")}:
-                errors.append(f"{relative}: archived project page must be noindex")
-
-        if relative in MONETISED_PAGES or relative in AD_FREE_INDEXED_PAGES:
+        if relative in maintained_pages:
             robots = parser.robots[0] if parser.robots else ""
             if "index" not in {token.strip() for token in robots.split(",")}:
                 errors.append(f"{relative}: maintained page must be indexable")
@@ -296,6 +346,9 @@ def main() -> int:
             target = local_target(root, page, reference)
             if target is not None and not target.exists():
                 errors.append(f"{relative}: missing local target {reference!r}")
+            if target is not None and target.is_relative_to(root):
+                if target.relative_to(root).as_posix() in redirects:
+                    errors.append(f"{relative}: link must point directly to a maintained page, not retired route {reference!r}")
 
     for canonical, owners in canonical_to_pages.items():
         if len(owners) > 1:
@@ -324,8 +377,9 @@ def main() -> int:
         return 1
 
     print(
-        f"PASS: {len(pages)} pages; titles, descriptions, H1s, canonicals, "
-        "JSON-LD, feedback links, ad/tracking/privacy rules, presets, internal targets, and indexable sitemap parity are valid."
+        f"PASS: {len(maintained_pages)} maintained pages + {len(redirects)} exact static redirects; "
+        "page inventory, titles, descriptions, H1s, canonicals, JSON-LD, feedback links, "
+        "ad/tracking/privacy rules, presets, internal targets, and indexable sitemap parity are valid."
     )
     return 0
 

@@ -6,13 +6,15 @@ Operate https://landscapecalc.com.au as an experimental, evidence-led SEO produc
 
 Use `$manage-landscapecalc-growth` for Search Console or Analytics reviews, SEO work, content expansion, calculator UX changes, and recurring growth runs.
 
+For AdSense-related work, first read the shared progress report at `/root/code/bulk-websites/docs/adsense-progress.md`. Before finishing, maintain it under the parent workspace `AGENTS.md` protocol, including dated new findings, changes, validation/deployment outcomes and owner-reported review decisions. The report-only persistence exception also applies to Monitor/Diagnose; it does not permit site edits or Google writes in those modes. Do not create a duplicate report here. If this checkout is standalone or the control plane is unavailable, return the pending entry in the handoff.
+
 ## Repository shape
 
 - Pure static GitHub Pages site; there is no package manager, build step, backend, or automated deployment workflow.
 - `CNAME` and production canonicals must remain `landscapecalc.com.au`.
 - `js/calculator.js` contains material definitions, calculator state, formulas, preset loading, and shared UI behavior.
 - `css/styles.css` is global. Header, footer, calculator, and related-link markup is duplicated across hand-authored HTML pages, so global changes require a full-site consistency check.
-- Long-tail pages initialize the shared calculator through `<body data-material ... data-subtype ... data-shape ...>` attributes. URL query parameters can override those presets.
+- Maintained calculators initialize through `<body data-material ... data-subtype ... data-shape ...>` attributes; URL query parameters can override their presets. The 45 retired project/example routes are generated static redirects, mapped in `scripts/legacy_redirects.json`.
 
 ## Data identifiers
 
@@ -26,7 +28,7 @@ Do not alter tracking IDs or credentials unless the owner explicitly requests it
 ## Privacy and consent invariant
 
 - Keep `/privacy/` free of AdSense, Google Analytics/Tag Manager, Google CMP or Funding Choices, and any other script, font, image, or remote asset that requires consent. It may contain ordinary external links, but loading the page must request only same-origin assets until a visitor chooses a link.
-- Tracking and ad tags remain required on the calculator and content pages; `/privacy/` is the deliberate exception. Never blanket-inject tracking across every HTML file without preserving that exception.
+- Analytics remains on maintained pages except `/privacy/`; AdSense is restricted to the monetised routes below. Legacy redirects contain no scripts or tracking. Never blanket-inject tags across HTML files.
 - Preserve the privacy-specific assertions in `validate_site.py`. If tracking, consent messaging, or duplicated page templates change, verify both that ordinary pages retain their required tags and that `/privacy/` remains tag-free.
 - Browser-test `/privacy/` on desktop and mobile, inspect its network requests and console, and verify the live production route after deployment. Do not treat a source-only string check as sufficient.
 
@@ -44,7 +46,8 @@ Do not alter tracking IDs or credentials unless the owner explicitly requests it
 - Keep `/about/`, `/contact/`, `/methodology/`, and `/privacy/` indexable but AdSense-free. `/privacy/` remains the only page that must also omit Analytics and all consent-dependent remote assets.
 - Monetise only the homepage and five maintained material calculator routes listed in the validator.
 - Keep the soil, sand, and gravel cubic-metre-weight resources indexable and AdSense-free. They must explain the selected planning coefficient, link to `/methodology/`, and avoid unsourced transport or safety claims.
-- Keep the other 45 project/example routes for old links, but mark them `noindex, follow`, remove AdSense, and exclude them from `sitemap.xml`. Do not present them as a large search-targeted content library during approval.
+- Keep the 45 former project/example routes as immediate meta-refresh redirects to their corresponding material calculators. GitHub Pages does not provide configurable HTTP 301 rules; do not call these HTTP 301 responses. Preserve destination canonicals and fallback links, with no article bodies, scripts, tracking, ads, `noindex` tags or sitemap entries. Never restore the retired library.
+- Redirects deliberately discard legacy query strings and project-specific presets: visitors must enter/check their own dimensions on the maintained calculator. Do not silently revive unsupported depth or safety recommendations. Preserve all 13 maintained pages, including the three weight resources. Update the manifest, generator and regression tests together; preview before generating and link directly to maintained destinations.
 - Keep `/methodology/` aligned with the calculator formulas, density coefficients, rounding, 20 kg and 1 m³ equivalence outputs, supplier-source links, limitations, and review date.
 - Treat the depth buttons as editable calculator presets, not universal recommendations. Do not claim that LandscapeCalc uses “Australian standards” or supplier-specific densities unless a visible current source supports the exact statement.
 - Preserve these boundaries in `validate_site.py` whenever tracking, shared markup, page inventory, or monetisation changes.
@@ -63,6 +66,8 @@ Run all of these before committing:
 
 ```bash
 node --check js/calculator.js
+python3 -B scripts/generate_legacy_redirects.py --check
+python3 -B -m unittest discover -s scripts/tests -v
 python3 .agents/skills/manage-landscapecalc-growth/scripts/validate_site.py
 git diff --check
 ```
