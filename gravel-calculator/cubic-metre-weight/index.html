@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="index, follow">
   <title>Gravel Weight per m³ – kg &amp; Tonnes Calculator | LandscapeCalc</title>
-  <meta name="description" content="One cubic metre of blue metal weighs about 1,500kg (1.5 tonnes). Compare gravel, crushed rock and crusher dust weights and calculate your total.">
+  <meta name="description" content="Enter gravel volume in cubic metres or calculate it from dimensions. Select a gravel type to estimate its weight in kilograms and tonnes.">
   <link rel="canonical" href="https://landscapecalc.com.au/gravel-calculator/cubic-metre-weight/">
 
   <meta property="og:title" content="Gravel Weight per m³ – kg &amp; Tonnes Calculator | LandscapeCalc">
-  <meta property="og:description" content="One cubic metre of blue metal weighs about 1,500kg (1.5 tonnes). Compare aggregate weights and calculate your total.">
+  <meta property="og:description" content="Enter gravel volume in cubic metres or calculate it from dimensions. Select a gravel type to estimate its weight in kilograms and tonnes.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://landscapecalc.com.au/gravel-calculator/cubic-metre-weight/">
   <meta property="og:image" content="https://landscapecalc.com.au/images/og-image.png">
@@ -47,7 +47,7 @@
   }
   </script>
 </head>
-<body data-material="gravel" data-subtype="blue-metal" data-shape="rectangle" data-length="1" data-width="1" data-depth="1000">
+<body data-material="gravel" data-subtype="blue-metal" data-shape="rectangle" data-length="1" data-width="1" data-depth="1000" data-calculation-mode="volume" data-volume="1">
   <header class="header">
     <div class="container header__inner">
       <a href="/" class="header__logo">
@@ -86,13 +86,13 @@
 
     <section class="page-header"><div class="container">
       <h1>Gravel Weight per Cubic Metre (kg &amp; Tonnes)</h1>
-      <p>One cubic metre (1m³) of blue metal weighs about 1,500kg, or 1.5 tonnes. Select a gravel type below to calculate your total.</p>
+      <p>At the blue metal setting, 1 m³ gives an estimated weight of 1,500 kg (1.5 tonnes). Choose your gravel type and enter your volume, or use the dimensions of your area.</p>
     </div></section>
 
     <div class="calculator-wrapper">
       <div class="calculator-card">
         <div class="calculator-card__header">
-          <h2 class="calculator-card__title">Calculate Your Gravel</h2>
+          <h2 class="calculator-card__title">Convert Gravel Volume to Weight</h2>
           <div class="material-tabs">
             <button type="button" class="material-tab" data-material="mulch"><span class="material-dot material-dot--mulch"></span>Mulch</button>
             <button type="button" class="material-tab" data-material="soil"><span class="material-dot material-dot--soil"></span>Soil</button>
@@ -102,31 +102,43 @@
           </div>
         </div>
         <div class="calculator-card__body">
-          <div class="shape-toggle">
-            <button type="button" class="shape-toggle__btn is-active" data-shape="rectangle">Rectangle</button>
-            <button type="button" class="shape-toggle__btn" data-shape="circle">Circle</button>
-            <button type="button" class="shape-toggle__btn" data-shape="triangle">Triangle</button>
+          <div class="shape-toggle" role="group" aria-label="Calculate from volume or dimensions">
+            <button type="button" class="shape-toggle__btn is-active" data-input-mode="volume" aria-pressed="true" aria-controls="volume-inputs">Known volume</button>
+            <button type="button" class="shape-toggle__btn" data-input-mode="dimensions" aria-pressed="false" aria-controls="dimension-inputs">From dimensions</button>
           </div>
-          <div id="rectangle-inputs"><div class="form-row">
-            <div class="form-group"><label class="form-label" for="length">Length (metres)</label><input type="number" id="length" class="form-input" placeholder="e.g. 1" min="0" step="0.01"><span class="form-error">Please enter a valid length</span></div>
-            <div class="form-group"><label class="form-label" for="width">Width (metres)</label><input type="number" id="width" class="form-input" placeholder="e.g. 1" min="0" step="0.01"><span class="form-error">Please enter a valid width</span></div>
-          </div></div>
-          <div id="circle-inputs" style="display: none;"><div class="form-group"><label class="form-label" for="radius">Radius (metres)</label><input type="number" id="radius" class="form-input" placeholder="e.g. 2" min="0" step="0.01"><span class="form-error">Please enter a valid radius</span></div></div>
-          <div id="triangle-inputs" style="display: none;"><div class="form-row">
-            <div class="form-group"><label class="form-label" for="base">Base (metres)</label><input type="number" id="base" class="form-input" placeholder="e.g. 4" min="0" step="0.01"><span class="form-error">Please enter a valid base</span></div>
-            <div class="form-group"><label class="form-label" for="height">Height (metres)</label><input type="number" id="height" class="form-input" placeholder="e.g. 3" min="0" step="0.01"><span class="form-error">Please enter a valid height</span></div>
-          </div></div>
-          <div class="form-group"><label class="form-label" for="subtype">Gravel Type</label><select id="subtype" class="form-select"></select></div>
-          <div class="form-group">
-            <label class="form-label">Depth</label>
-            <div class="depth-presets">
-              <button type="button" class="depth-chip" data-depth="50">50mm</button>
-              <button type="button" class="depth-chip" data-depth="75">75mm</button>
-              <button type="button" class="depth-chip" data-depth="100">100mm</button>
+          <div class="form-group"><label class="form-label" for="subtype">Material type</label><select id="subtype" class="form-select"></select></div>
+          <div id="volume-inputs" class="form-group">
+            <label class="form-label" for="volume">Volume (cubic metres)</label>
+            <input type="number" id="volume" class="form-input" value="1" min="0" step="any" inputmode="decimal" aria-describedby="volume-error volume-hint">
+            <span class="form-error" id="volume-error">Enter a volume greater than zero</span>
+            <p class="form-hint" id="volume-hint">For half a cubic metre, enter 0.5.</p>
+          </div>
+          <div id="dimension-inputs" hidden>
+            <div class="shape-toggle">
+              <button type="button" class="shape-toggle__btn is-active" data-shape="rectangle">Rectangle</button>
+              <button type="button" class="shape-toggle__btn" data-shape="circle">Circle</button>
+              <button type="button" class="shape-toggle__btn" data-shape="triangle">Triangle</button>
             </div>
-            <input type="number" id="depth" class="form-input" placeholder="Custom depth in mm" min="0" step="1">
-            <span class="form-error">Please enter a valid depth</span>
-            <p class="form-hint" id="depth-hint">Editable presets only — confirm the required depth for your project</p>
+            <div id="rectangle-inputs"><div class="form-row">
+              <div class="form-group"><label class="form-label" for="length">Length (metres)</label><input type="number" id="length" class="form-input" placeholder="e.g. 1" min="0" step="0.01"><span class="form-error">Please enter a valid length</span></div>
+              <div class="form-group"><label class="form-label" for="width">Width (metres)</label><input type="number" id="width" class="form-input" placeholder="e.g. 1" min="0" step="0.01"><span class="form-error">Please enter a valid width</span></div>
+            </div></div>
+            <div id="circle-inputs" style="display: none;"><div class="form-group"><label class="form-label" for="radius">Radius (metres)</label><input type="number" id="radius" class="form-input" placeholder="e.g. 2" min="0" step="0.01"><span class="form-error">Please enter a valid radius</span></div></div>
+            <div id="triangle-inputs" style="display: none;"><div class="form-row">
+              <div class="form-group"><label class="form-label" for="base">Base (metres)</label><input type="number" id="base" class="form-input" placeholder="e.g. 4" min="0" step="0.01"><span class="form-error">Please enter a valid base</span></div>
+              <div class="form-group"><label class="form-label" for="height">Height (metres)</label><input type="number" id="height" class="form-input" placeholder="e.g. 3" min="0" step="0.01"><span class="form-error">Please enter a valid height</span></div>
+            </div></div>
+            <div class="form-group">
+              <label class="form-label" for="depth">Depth (millimetres)</label>
+              <div class="depth-presets">
+                <button type="button" class="depth-chip" data-depth="50">50mm</button>
+                <button type="button" class="depth-chip" data-depth="75">75mm</button>
+                <button type="button" class="depth-chip" data-depth="100">100mm</button>
+              </div>
+              <input type="number" id="depth" class="form-input" placeholder="Custom depth in mm" min="0" step="1">
+              <span class="form-error">Please enter a valid depth</span>
+              <p class="form-hint" id="depth-hint">Editable presets only — confirm the required depth for your project</p>
+            </div>
           </div>
           <div class="btn-group">
             <button type="button" id="calculate-btn" class="btn btn--primary">Calculate</button>
@@ -135,7 +147,7 @@
           <div id="result-card" class="result-card">
             <div class="result-card__primary"><span class="result-card__value" id="result-volume">0.00</span><span class="result-card__unit">m³</span><p class="result-card__label">Total Volume</p></div>
             <div class="result-card__secondary">
-              <div class="result-card__item"><div class="result-card__item-value" id="result-tonnes">0.00</div><div class="result-card__item-label">Estimated Weight (tonnes)</div></div>
+              <div class="result-card__item"><div class="result-card__item-value" id="result-kg">0</div><div class="result-card__item-label">Estimated Weight (kg)</div><div class="result-card__item-label"><span id="result-tonnes">0.00</span> tonnes</div></div>
               <div class="result-card__item"><div class="result-card__item-value" id="result-bags">0</div><div class="result-card__item-label">20 kg equivalents</div></div>
               <div class="result-card__item"><div class="result-card__item-value" id="result-bulka">0</div><div class="result-card__item-label">1 m³ bulk-bag equivalents</div></div>
             </div>
@@ -150,7 +162,7 @@
 
     <section class="content-section"><div class="container">
       <h2>What the Gravel Weight Result Means</h2>
-      <p>The page starts with a 1m × 1m area at 1,000mm depth, which is exactly one cubic metre. With blue metal selected, LandscapeCalc multiplies that volume by its 1.50 tonnes-per-cubic-metre planning coefficient to display 1.50 tonnes, or 1,500 kilograms.</p>
+      <p>The calculator starts with 1 m³ of blue metal. LandscapeCalc applies its planning coefficient of 1.50 tonnes per cubic metre, giving 1.50 tonnes or 1,500 kilograms for that volume. Enter another volume directly, or choose “From dimensions” if you have the area measurements and depth.</p>
 
       <h3>Compare the Selected Product, Not Just “Gravel”</h3>
       <p>Rock type, particle size, fines, moisture and compaction change bulk density. Australian Native Landscapes publishes indicative values including 1.45 tonnes per cubic metre for blue metal, 1.50 for most gravels and 1.55 for river gravel. LandscapeCalc's coefficients range from 1.40 to 1.60; the full list and source policy are on the <a href="/methodology/">Methodology &amp; Sources page</a>.</p>
